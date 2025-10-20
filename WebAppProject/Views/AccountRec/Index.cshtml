@@ -1,0 +1,225 @@
+﻿@model IEnumerable<WebAppProject.Models.AccountsReceivable>
+
+@{
+    ViewData["Title"] = "Accounts Receivable";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-wrapper">
+    <div class="container-fluid mt-3">
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold text-primary mb-0">
+                <i class="bi bi-cash-stack me-2"></i>Accounts Receivable
+            </h2>
+            <a asp-action="Create" class="btn btn-success shadow-sm btn-animated">
+                <i class="bi bi-plus-circle me-1"></i> Add New
+            </a>
+        </div>
+        <p class="text-muted">Monitor unpaid invoices, track balances, and manage customer payments efficiently.</p>
+
+        <!-- 🔍 SEARCH AND FILTER -->
+        <form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Search</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control shadow-sm"
+                       placeholder="Search by Customer or Invoice #" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Status</label>
+                <select name="statusFilter" class="form-select shadow-sm">
+                    <option value="">-- All Status --</option>
+                    <option value="Unpaid" selected="@(ViewBag.StatusFilter == "Unpaid")">Unpaid</option>
+                    <option value="Partial" selected="@(ViewBag.StatusFilter == "Partial")">Partial</option>
+                    <option value="Paid" selected="@(ViewBag.StatusFilter == "Paid")">Paid</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary shadow-sm w-100 btn-animated">
+                    <i class="bi bi-search me-1"></i> Search
+                </button>
+            </div>
+        </form>
+
+        <!-- 📊 TABLE -->
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 account-table">
+                        <thead class="text-center text-white table-gradient">
+                            <tr>
+                                <th><i class="bi bi-receipt me-1"></i> Invoice #</th>
+                                <th><i class="bi bi-person me-1"></i> Customer</th>
+                                <th><i class="bi bi-cash-coin me-1"></i> Amount</th>
+                                <th><i class="bi bi-wallet2 me-1"></i> Amount Paid</th>
+                                <th><i class="bi bi-currency-exchange me-1"></i> Balance</th>
+                                <th><i class="bi bi-flag me-1"></i> Status</th>
+                                <th><i class="bi bi-calendar-event me-1"></i> Invoice Date</th>
+                                <th><i class="bi bi-calendar2-check me-1"></i> Due Date</th>
+                                <th width="160"><i class="bi bi-gear me-1"></i> Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr class="text-center">
+                                        <td class="fw-semibold text-primary">@item.InvoiceNumber</td>
+                                        <td>@item.CustomerName</td>
+                                        <td>₱@item.Amount.ToString("N2")</td>
+                                        <td>₱@item.AmountPaid.ToString("N2")</td>
+                                        <td class="fw-semibold @(item.Balance > 0 ? "text-danger" : "text-success")">
+                                            ₱@item.Balance.ToString("N2")
+                                        </td>
+                                        <td>
+                                            @if (item.Status == WebAppProject.Models.ReceivableStatus.Paid)
+                                            {
+                                                <span class="badge bg-success px-3 py-2 shadow-sm">@item.Status</span>
+                                            }
+                                            else if (item.Status == WebAppProject.Models.ReceivableStatus.Partial)
+                                            {
+                                                <span class="badge bg-warning text-dark px-3 py-2 shadow-sm">@item.Status</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger px-3 py-2 shadow-sm">@item.Status</span>
+                                            }
+                                        </td>
+                                        <td>@item.InvoiceDate.ToString("yyyy-MM-dd")</td>
+                                        <td>@(item.DueDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                                        <td>
+                                            <a asp-action="Details" asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-info btn-animated me-1">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted py-4">
+                                        <i class="bi bi-emoji-frown me-1"></i> No accounts receivable found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGINATION -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@i"
+                               asp-route-search="@ViewBag.Search"
+                               asp-route-statusFilter="@ViewBag.StatusFilter">@i</a>
+                        </li>
+                    }
+                </ul>
+                <div class="text-center text-muted small mt-2">
+                    Showing page @ViewBag.CurrentPage of @ViewBag.TotalPages (@ViewBag.TotalItems total)
+                </div>
+            </nav>
+        }
+
+        <!-- ALERTS -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #c9e4f6, #e6f1ff);
+        background-attachment: fixed;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        padding: 20px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-gradient {
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+    }
+
+    .btn-animated {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .btn-animated:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+    .btn-outline-warning:hover {
+        background-color: #ffc107;
+        color: #000;
+        border-color: #ffc107;
+    }
+
+    .btn-outline-info:hover {
+        background-color: #17a2b8;
+        color: #fff;
+        border-color: #17a2b8;
+    }
+
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: #fff;
+        border-color: #dc3545;
+    }
+
+    td, th {
+        vertical-align: middle;
+        font-size: 15px;
+    }
+
+    .text-primary {
+        color: #0070c0 !important;
+    }
+
+    .text-muted {
+        color: #6c757d !important;
+    }
+
+    .badge {
+        font-size: 0.85rem;
+        border-radius: 0.5rem;
+    }
+</style>

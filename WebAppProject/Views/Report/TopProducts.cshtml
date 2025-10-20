@@ -1,0 +1,42 @@
+﻿@model List<WebAppProject.ViewModels.Reports.TopProductVM>
+@{
+    ViewData["Title"] = "Top Products";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+    else if (User.IsInRole("Inventory Staff"))
+    {
+        Layout = "~/Views/Shared/_InventoryLayout.cshtml";
+    }
+}
+
+<h2>🏆 Top Products</h2>
+<canvas id="topProductsChart" height="100"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const topLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Product)));
+        const topData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Quantity)));
+
+        new Chart(document.getElementById('topProductsChart'), {
+            type: 'bar',
+            data: {
+                labels: topLabels,
+                datasets: [{
+                    label: 'Quantity Sold',
+                    data: topData,
+                    backgroundColor: 'rgba(54,162,235,0.6)',
+                    borderColor: 'rgba(54,162,235,1)',
+                    borderWidth: 1
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+}

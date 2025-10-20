@@ -1,0 +1,84 @@
+﻿@{
+    Layout = "_Layout"; // Your navbar layout
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<div class="d-flex">
+    <!-- Sidebar for HR -->
+    <div class="bg-dark text-white position-fixed"
+         style="width: 250px; top: 56px; left: 0; height: calc(100vh - 56px); overflow-y:auto;">
+        <div class="p-3">
+            <h5 class="mb-4 text-center">👥 HR Panel</h5>
+            <ul class="nav flex-column">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Dashboard" ? "active bg-primary text-white" : "text-white")"
+                       asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-speedometer me-2"></i> Dashboard
+                    </a>
+                </li>
+
+                <!-- Employees -->
+                <li class="nav-item">
+                    <a class="nav-link d-flex justify-content-between align-items-center text-white"
+                       data-bs-toggle="collapse"
+                       href="#hrSubmenu"
+                       role="button"
+                       aria-expanded="@(currentController == "Employee" || currentController == "JobPosition" || currentController == "LeaveRequest" || currentController == "Payroll" ? "true" : "false")"
+                       aria-controls="hrSubmenu">
+                        <span><i class="bi bi-person-badge me-2"></i> Employees / HR</span>
+                        <i class="bi @(currentController == "Employee" || currentController == "JobPosition" || currentController == "LeaveRequest" || currentController == "Payroll" ? "bi-chevron-up" : "bi-chevron-down")"></i>
+                    </a>
+                    <div class="collapse @(currentController == "Employee" || currentController == "JobPosition" || currentController == "LeaveRequest" || currentController == "Payroll" ? "show" : "")" id="hrSubmenu">
+                        <ul class="nav flex-column ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Employee" ? "active bg-primary text-white" : "text-white")"
+                                   asp-controller="Employee" asp-action="Index">
+                                    <i class="bi bi-person-fill me-2"></i> Employees
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "JobPosition" ? "active bg-primary text-white" : "text-white")"
+                                   asp-controller="JobPosition" asp-action="Index">
+                                    <i class="bi bi-briefcase me-2"></i> Job Positions
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "LeaveRequest" ? "active bg-primary text-white" : "text-white")"
+                                   asp-controller="LeaveRequest" asp-action="Index">
+                                    <i class="bi bi-calendar-check me-2"></i> Leave Requests
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Payroll" ? "active bg-primary text-white" : "text-white")"
+                                   asp-controller="Payroll" asp-action="Index">
+                                    <i class="bi bi-cash-coin me-2"></i> Payroll
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Reports -->
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Report" && currentAction == "Dashboard" ? "active bg-primary text-white" : "text-white")"
+                       asp-controller="Report" asp-action="Dashboard">
+                        <i class="bi bi-clipboard-data-fill me-2"></i> Reports Dashboard
+                    </a>
+                </li>
+                
+
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="flex-grow-1 p-4" style="margin-left:250px; margin-top:56px;">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

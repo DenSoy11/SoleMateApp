@@ -1,0 +1,130 @@
+﻿@model WebAppProject.Models.Payroll
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Create Payroll";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+}
+
+<div class="page-wrapper p-4">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-cash-stack me-2"></i> Create Payroll
+    </h2>
+
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <!-- Employee Dropdown -->
+                <div class="mb-3">
+                    <label asp-for="EmployeeId" class="form-label fw-semibold">Employee</label>
+                    <select asp-for="EmployeeId" class="form-select" asp-items="ViewBag.Employees">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                    <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                </div>
+
+                <!-- Basic Pay -->
+                <div class="mb-3">
+                    <label asp-for="BasicPay" class="form-label fw-semibold">Basic Pay</label>
+                    <input asp-for="BasicPay" class="form-control" id="basicPay" />
+                    <span asp-validation-for="BasicPay" class="text-danger"></span>
+                </div>
+
+                <!-- Allowances -->
+                <div class="mb-3">
+                    <label asp-for="Allowances" class="form-label fw-semibold">Allowances</label>
+                    <input asp-for="Allowances" class="form-control" id="allowances" />
+                    <span asp-validation-for="Allowances" class="text-danger"></span>
+                </div>
+
+                <!-- Deductions -->
+                <div class="mb-3">
+                    <label asp-for="Deductions" class="form-label fw-semibold">Deductions</label>
+                    <input asp-for="Deductions" class="form-control" id="deductions" />
+                    <span asp-validation-for="Deductions" class="text-danger"></span>
+                </div>
+
+                <!-- Net Pay (Preview only, not submitted) -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Net Pay</label>
+                    <input type="text" id="netPay" class="form-control" readonly />
+                </div>
+
+                <!-- Pay Date -->
+                <div class="mb-3">
+                    <label asp-for="PayDate" class="form-label fw-semibold">Pay Date</label>
+                    <input asp-for="PayDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="PayDate" class="text-danger"></span>
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-success btn-animated">
+                        <i class="bi bi-save me-1"></i> Save
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-animated">
+                        <i class="bi bi-arrow-left me-1"></i> Back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e6f2ff, #f7fbff);
+        min-height: 100vh;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .create-payroll {
+        max-width: 700px;
+        margin: auto;
+    }
+
+    .card {
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-label {
+        color: #0d6efd;
+    }
+
+    .btn-animated {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+</style>
+
+@section Scripts {
+    <script>
+        function calculateNetPay() {
+            let basic = parseFloat(document.getElementById("basicPay").value) || 0;
+            let allowance = parseFloat(document.getElementById("allowances").value) || 0;
+            let deduction = parseFloat(document.getElementById("deductions").value) || 0;
+            let net = basic + allowance - deduction;
+
+            document.getElementById("netPay").value = net.toFixed(2);
+        }
+
+        document.getElementById("basicPay").addEventListener("input", calculateNetPay);
+        document.getElementById("allowances").addEventListener("input", calculateNetPay);
+        document.getElementById("deductions").addEventListener("input", calculateNetPay);
+    </script>
+}

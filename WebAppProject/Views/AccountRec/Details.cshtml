@@ -1,0 +1,80 @@
+﻿@model WebAppProject.Models.AccountsReceivable
+
+@{
+    ViewData["Title"] = "Accounts Receivable Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-info-circle me-2"></i>Accounts Receivable Details
+            </h4>
+        </div>
+
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3 fw-bold">Customer</dt>
+                <dd class="col-sm-9">@Model.CustomerName</dd>
+
+                <dt class="col-sm-3 fw-bold">Invoice Number</dt>
+                <dd class="col-sm-9">@Model.InvoiceNumber</dd>
+
+                <dt class="col-sm-3 fw-bold">Amount</dt>
+                <dd class="col-sm-9">@Model.Amount.ToString("C")</dd>
+
+                <dt class="col-sm-3 fw-bold">Amount Paid</dt>
+                <dd class="col-sm-9">@Model.AmountPaid.ToString("C")</dd>
+
+                <dt class="col-sm-3 fw-bold">Balance</dt>
+                <dd class="col-sm-9">@Model.Balance.ToString("C")</dd>
+
+                <dt class="col-sm-3 fw-bold">Status</dt>
+                <dd class="col-sm-9">
+                    @{
+                        // Use enum comparison (not string)
+                        var badgeClass = Model.Status switch
+                        {
+                            WebAppProject.Models.ReceivableStatus.Paid => "bg-success",
+                            WebAppProject.Models.ReceivableStatus.Partial => "bg-info text-dark",
+                            WebAppProject.Models.ReceivableStatus.Unpaid => "bg-warning text-dark",
+                            _ => "bg-secondary"
+                        };
+                    }
+                    <span class="badge @badgeClass">@Model.Status</span>
+                </dd>
+
+                <dt class="col-sm-3 fw-bold">Invoice Date</dt>
+                <dd class="col-sm-9">@Model.InvoiceDate.ToShortDateString()</dd>
+
+                <dt class="col-sm-3 fw-bold">Due Date</dt>
+                <dd class="col-sm-9">@Model.DueDate?.ToShortDateString() ?? "-"</dd>
+
+                <dt class="col-sm-3 fw-bold">Notes</dt>
+                <dd class="col-sm-9">@Model.Notes ?? "-"</dd>
+
+                <dt class="col-sm-3 fw-bold">Overdue</dt>
+                <dd class="col-sm-9">
+                    @if (Model.IsOverdue)
+                    {
+                        <span class="text-danger fw-bold">Yes (Overdue)</span>
+                    }
+                    else
+                    {
+                        <span class="text-success fw-bold">No</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+
+        <div class="card-footer text-end">
+            <a asp-action="Index" class="btn btn-secondary me-2">
+                <i class="bi bi-arrow-left-circle"></i> Back
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning text-white">
+                <i class="bi bi-pencil-square"></i> Edit
+            </a>
+        </div>
+    </div>
+</div>

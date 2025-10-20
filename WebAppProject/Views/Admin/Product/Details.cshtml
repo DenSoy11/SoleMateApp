@@ -1,0 +1,101 @@
+﻿@model WebAppProject.Models.Product
+
+@{
+    ViewData["Title"] = "Product Details";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Inventory Staff"))
+    {
+        Layout = "~/Views/Shared/_InventoryLayout.cshtml";
+    }
+}
+
+<div class="details-wrapper d-flex justify-content-center align-items-center">
+    <div class="card shadow-lg details-card p-4">
+        <h2 class="text-primary fw-bold text-center mb-4">
+            <i class="bi bi-box-seam me-2"></i> Product Details
+        </h2>
+
+        <div class="mb-3 text-center">
+            <h4 class="fw-bold mb-1">@Model.Name</h4>
+            <span class="badge bg-info text-dark">@Model.Brand</span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <p><strong>SKU:</strong> <span class="text-muted">@Model.SKU</span></p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Cost:</strong> <span class="text-success">₱@Model.Cost.ToString("N2")</span></p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Price:</strong> <span class="text-primary">₱@Model.Price.ToString("N2")</span></p>
+            </div>
+            <div class="col-md-6">
+                <p>
+                    <strong>Stock:</strong>
+                    <span class="badge @(Model.Stock > 0 ? "bg-success" : "bg-danger")">
+                        @Model.Stock
+                    </span>
+                </p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Size:</strong> <span class="text-dark">@Model.Size</span></p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Color:</strong> <span class="badge bg-secondary">@Model.Color</span></p>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-animated">
+                ✏ Edit
+            </a>
+            <a asp-action="Index" class="btn btn-secondary btn-animated">
+                ⬅ Back
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Full-page gradient background */
+    body {
+        background: linear-gradient(135deg, #e0f7fa, #f9f9f9);
+        background-attachment: fixed;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    .details-wrapper {
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    /* Details card styling */
+    .details-card {
+        max-width: 600px;
+        width: 100%;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        transition: 0.3s;
+    }
+
+        /* Hover effect */
+        .details-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+    /* Animated buttons */
+    .btn-animated {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+</style>

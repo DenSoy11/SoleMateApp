@@ -1,0 +1,43 @@
+﻿@model WebAppProject.Models.Sale
+
+@{
+    ViewData["Title"] = "Order Success";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-success p-4 shadow-sm">
+        <h2 class="fw-bold text-success">
+            <i class="bi bi-check-circle-fill"></i> Payment Successful!
+        </h2>
+        <p class="lead">Your order <b>#@Model.Id</b> was paid successfully.</p>
+        <p>Date: @Model.Date.ToString("MMMM dd, yyyy hh:mm tt")</p>
+        <p>Total: <b>₱@Model.TotalAmount.ToString("N2")</b></p>
+    </div>
+
+    <h4 class="mt-4">Order Items</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.SaleItems)
+            {
+                <tr>
+                    <td>@item.Product?.Name</td>
+                    <td>₱@item.Price.ToString("N2")</td>
+                    <td>@item.Quantity</td>
+                    <td>₱@item.SubTotal.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-controller="Pos" asp-action="Shop" class="btn btn-primary mt-3">
+        Back to Shop
+    </a>
+</div>

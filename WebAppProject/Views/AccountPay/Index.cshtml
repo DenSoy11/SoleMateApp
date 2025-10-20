@@ -1,0 +1,57 @@
+﻿@model IEnumerable<WebAppProject.Models.AccountsPayable>
+
+@{
+    ViewData["Title"] = "Accounts Payable";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Accounts Payable</h2>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Add New</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Supplier</th>
+            <th>Amount</th>
+            <th>Amount Paid</th>
+            <th>Status</th>
+            <th>Bill Date</th>
+            <th>Due Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.SupplierName</td>
+                <td>@item.Amount.ToString("C")</td>
+                <td>@item.AmountPaid.ToString("C")</td>
+                <td>
+                    @if (item.Status == "Paid")
+                    {
+                        <span class="badge bg-success">@item.Status</span>
+                    }
+                    else if (item.Status == "Partial")
+                    {
+                        <span class="badge bg-warning text-dark">@item.Status</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">@item.Status</span>
+                    }
+                </td>
+                <td>@item.BillDate.ToShortDateString()</td>
+                <td>@(item.DueDate.HasValue? item.DueDate.Value.ToShortDateString() : "-")</td>
+                <td>
+                    <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                    <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

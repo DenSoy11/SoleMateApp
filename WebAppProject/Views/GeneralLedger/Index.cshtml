@@ -1,0 +1,98 @@
+﻿@model IEnumerable<WebAppProject.Models.Transaction>
+@{
+    ViewData["Title"] = "General Ledger";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Accountant"))
+    {
+        Layout = "~/Views/Shared/_AccountantLayout.cshtml";
+    }
+    decimal runningBalance = 0;
+}
+
+<div class="page-wrapper general-ledger">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-journal-bookmark-fill me-2"></i> General Ledger
+    </h2>
+
+    <!-- 🔍 Filter Form -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Start Date</label>
+            <input type="date" name="startDate" class="form-control"
+                   value="@Context.Request.Query["startDate"]" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">End Date</label>
+            <input type="date" name="endDate" class="form-control"
+                   value="@Context.Request.Query["endDate"]" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Account</label>
+            <select name="accountId" class="form-select">
+                <option value="">-- All Accounts --</option>
+                @foreach (var acc in ViewBag.Accounts)
+                {
+                    <option value="@acc.AccountingAccountId"
+                            selected="@(Context.Request.Query["accountId"] == acc.AccountingAccountId.ToString() ? "selected" : null)">
+                        @acc.AccountName
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- Ledger Table -->
+    <div class="card shadow-lg border-0 rounded-3 p-4">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle text-center">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Date</th>
+                            <th>Reference</th>
+                            <th>Description</th>
+                            <th>Account</th>
+                            <th>Debit</th>
+                            <th>Credit</th>
+                            <th>Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.OrderBy(x => x.TransactionDate))
+                        {
+                            foreach (var td in t.TransactionDetails)
+                            {
+                                runningBalance += td.Debit - td.Credit;
+                                <tr>
+                                    <td>@t.TransactionDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@t.Reference</td>
+                                    <td class="text-start">@t.Description</td>
+                                    <td class="fw-semibold">@td.AccountingAccount.AccountName</td>
+                                    <td class="text-success">
+                                        @(td.Debit > 0 ? td.Debit.ToString("N2") : "")
+                                    </td>
+                                    <td class="text-danger">
+                                        @(td.Credit > 0 ? td.Credit.ToString("N2") : "")
+                                    </td>
+                                    <td class="fw-bold">@runningBalance.ToString("N2")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted text-center">No transactions found.</p>
+        }
+    </div>
+</div>

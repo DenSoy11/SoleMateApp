@@ -1,0 +1,231 @@
+﻿@model IEnumerable<WebAppProject.Models.Product>
+
+@{
+    ViewData["Title"] = "Point of Sale";
+}
+
+<div class="container-fluid mt-3">
+    <h2 class="fw-bold text-primary mb-4 text-uppercase border-bottom pb-2">
+        <i class="bi bi-cart4 me-2"></i>Point of Sale
+    </h2>
+
+    <div class="row">
+
+        <div class="col-md-7 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-light fw-bold border-bottom">
+                    <i class="bi bi-box-seam me-1"></i> Product List
+                </div>
+                <div class="card-body">
+                    <input type="text" id="searchBox" class="form-control mb-3 shadow-sm" placeholder="🔎 Search product..." />
+
+                    <div id="productList" class="row g-3">
+                        @foreach (var product in Model)
+                        {
+                            <div class="col-md-4">
+                                <div class="card border rounded-3 shadow-sm product-card h-100">
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div>
+                                            <h5 class="card-title fw-bold text-truncate">@product.Name</h5>
+                                            <p class="card-text small text-muted mb-1">
+                                                <span class="badge bg-info text-dark">@product.Brand</span>
+                                            </p>
+                                            <p class="card-text small mb-1">
+                                                <strong>Price:</strong> &#8369;@product.Price.ToString("N2")
+                                            </p>
+                                            <p class="card-text small mb-1">
+                                                <strong>Color:</strong>
+                                                <span class="badge bg-secondary">@product.Color</span>
+                                            </p>
+                                            <p class="card-text small mb-1">
+                                                <strong>Size:</strong>
+                                                <span class="badge bg-warning text-dark">@product.Size</span>
+                                            </p>
+                                            <p class="card-text small">
+                                                <strong>Stock:</strong>
+                                                <span class="badge @(product.Stock > 0 ? "bg-success" : "bg-danger")">
+                                                    @product.Stock
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary mt-2 add-to-cart"
+                                                data-id="@product.Id"
+                                                data-name="@product.Name"
+                                                data-price="@product.Price"
+                                                data-stock="@product.Stock"
+                                                data-color="@product.Color"
+                                                data-size="@product.Size">
+                                            <i class="bi bi-bag-plus me-1"></i> Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-light fw-bold border-bottom">
+                    <i class="bi bi-basket me-1"></i> Shopping Cart
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm table-bordered align-middle text-center" id="cartTable">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>Product</th>
+                                    <th width="80">Qty</th>
+                                    <th width="100">Price</th>
+                                    <th width="100">Subtotal</th>
+                                    <th width="50"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" class="text-center text-muted">Cart is empty</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h5 class="text-end fw-bold border-top pt-2">
+                        Total: <span class="text-success">&#8369;<span id="total">0.00</span></span>
+                    </h5>
+                    <form asp-controller="Pos" asp-action="PlaceOrder" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="cartData" name="cartData" />
+
+                        <div class="mb-2">
+                            <label for="customerName" class="form-label fw-bold">Name</label>
+                            <input type="text" id="customerName" name="customerName" class="form-control" required />
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="customerEmail" class="form-label fw-bold">Email</label>
+                            <input type="email" id="customerEmail" name="customerEmail" class="form-control" required />
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 mt-3">
+                            <i class="bi bi-bag-check me-1"></i> Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #c9e4f6, #e6f1ff);
+    }
+
+    .product-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 10px;
+    }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+    .qty-input {
+        width: 60px;
+        text-align: center;
+    }
+
+    .card-header {
+        font-size: 1rem;
+        background: #f8f9fa;
+    }
+
+    table th, table td {
+        vertical-align: middle;
+    }
+
+    .text-success {
+        color: #198754 !important;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        let cart = [];
+
+        // Add to cart
+        $(document).on("click", ".add-to-cart", function () {
+            let id = $(this).data("id");
+            let name = $(this).data("name");
+            let price = parseFloat($(this).data("price"));
+            let stock = parseInt($(this).data("stock"));
+
+            let item = cart.find(c => c.ProductId === id);
+            if (item) {
+                if (item.Quantity < stock) item.Quantity++;
+            } else {
+                cart.push({ ProductId: id, Name: name, Price: price, Quantity: 1 });
+            }
+            renderCart();
+        });
+
+        // Render cart
+        function renderCart() {
+            let tbody = $("#cartTable tbody");
+            tbody.empty();
+            let total = 0;
+
+            if (cart.length === 0) {
+                tbody.append(`<tr><td colspan="5" class="text-center text-muted">Cart is empty</td></tr>`);
+            }
+
+            cart.forEach((item, index) => {
+                let subtotal = item.Price * item.Quantity;
+                total += subtotal;
+
+                tbody.append(`
+                    <tr>
+                        <td>${item.Name}</td>
+                        <td>
+                            <input type="number" min="1" value="${item.Quantity}" class="form-control form-control-sm qty-input" data-index="${index}" />
+                        </td>
+                        <td>&#8369;${item.Price.toFixed(2)}</td>
+                        <td>&#8369;${subtotal.toFixed(2)}</td>
+                        <td><button class="btn btn-danger btn-sm remove-item" data-index="${index}">X</button></td>
+                    </tr>
+                `);
+            });
+
+            $("#total").text(total.toFixed(2));
+            $("#cartData").val(JSON.stringify(cart));
+        }
+
+        // Quantity change
+        $(document).on("change", ".qty-input", function () {
+            let index = $(this).data("index");
+            let newQty = parseInt($(this).val());
+            if (newQty > 0) {
+                cart[index].Quantity = newQty;
+            }
+            renderCart();
+        });
+
+        // Remove item
+        $(document).on("click", ".remove-item", function () {
+            let index = $(this).data("index");
+            cart.splice(index, 1);
+            renderCart();
+        });
+
+        // Search filter
+        $("#searchBox").on("keyup", function () {
+            let value = $(this).val().toLowerCase();
+            $("#productList .card").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+            });
+        });
+
+        renderCart();
+    </script>
+}

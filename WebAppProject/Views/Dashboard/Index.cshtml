@@ -1,0 +1,260 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Sales Staff"))
+    {
+        Layout = "~/Views/Shared/_SalesStaffLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+    else if (User.IsInRole("Inventory Staff"))
+    {
+        Layout = "~/Views/Shared/_InventoryLayout.cshtml";
+    }
+    else if (User.IsInRole("Accountant"))
+    {
+        Layout = "~/Views/Shared/_AccountantLayout.cshtml";
+    }
+}
+
+<div class="dashboard-wrapper">
+    <div class="container-fluid mt-4">
+        <h2 class="fw-bold mb-4 text-dark">
+            📊 Business Dashboard
+        </h2>
+
+        <!-- 🔹 Filters Card -->
+        <div class="card shadow-sm mb-4 border-dark">
+            <div class="card-header bg-dark text-white fw-bold">Filters</div>
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Start Date</label>
+                        <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">End Date</label>
+                        <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Min Price</label>
+                        <input type="number" name="minPrice" value="@ViewBag.MinPrice" class="form-control" step="0.01" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Max Price</label>
+                        <input type="number" name="maxPrice" value="@ViewBag.MaxPrice" class="form-control" step="0.01" />
+                    </div>
+                    <div class="col-md-12 text-end mt-2">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="bi bi-funnel"></i> Apply Filter
+                        </button>
+                        <a href="@Url.Action("Index", "Dashboard")" class="btn btn-secondary">
+                            <i class="bi bi-arrow-clockwise"></i> Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 🔹 KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-primary h-100">
+                    <div class="card-header bg-primary text-white fw-bold">Sales Today</div>
+                    <div class="card-body text-center">
+                        <h4 class="fw-bold">@ViewBag.SalesToday.ToString("C")</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-success h-100">
+                    <div class="card-header bg-success text-white fw-bold">This Month</div>
+                    <div class="card-body text-center">
+                        <h4 class="fw-bold">@ViewBag.SalesMonth.ToString("C")</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-info h-100">
+                    <div class="card-header bg-info text-white fw-bold">Year-to-Date</div>
+                    <div class="card-body text-center">
+                        <h4 class="fw-bold">@ViewBag.SalesYTD.ToString("C")</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-warning h-100">
+                    <div class="card-header bg-warning text-dark fw-bold">Inventory Value</div>
+                    <div class="card-body text-center">
+                        <h4 class="fw-bold">@ViewBag.InventoryValue.ToString("C")</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔹 Revenue & Profit Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm border-success h-100">
+                    <div class="card-header bg-success text-white fw-bold">Gross Revenue</div>
+                    <div class="card-body text-center">
+                        <h4 class="fw-bold">@ViewBag.GrossRevenue.ToString("C")</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm border-primary h-100">
+                    <div class="card-header bg-primary text-white fw-bold">Net Profit</div>
+                    <div class="card-body text-center">
+                        <h4 class="fw-bold">@ViewBag.NetProfit.ToString("C")</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm border-danger h-100">
+                    <div class="card-header bg-danger text-white fw-bold">Low Stock Products</div>
+                    <div class="card-body text-center">
+                        <h4 class="fw-bold">@ViewBag.LowStockCount</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔹 Charts -->
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white fw-bold">📉 Sales Trend (Last 7 Days)</div>
+                    <div class="card-body">
+                        <canvas id="salesTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white fw-bold">📊 Top Selling Products</div>
+                    <div class="card-body">
+                        <canvas id="topProductsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white fw-bold">💰 Receivables & Payables</div>
+                    <div class="card-body">
+                        <canvas id="financeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🌤 Dashboard Background & Styling -->
+<style>
+    body {
+        background: linear-gradient(135deg, #c9e4f6, #e6f1ff);
+        background-attachment: fixed;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .dashboard-wrapper {
+        padding-bottom: 50px;
+    }
+
+    h2 {
+        color: #004b8d;
+    }
+
+    .card {
+        border-radius: 10px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(6px);
+    }
+
+        .card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+        }
+
+    .card-header {
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .fw-bold {
+        font-weight: 600 !important;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // 📉 Sales Trend
+        var salesTrendLabels = [
+            @foreach (var s in ViewBag.SalesTrend)
+            {
+                    @: "@s.Date.ToString("MM/dd")",
+            }
+        ];
+        var salesTrendData = [
+            @foreach (var s in ViewBag.SalesTrend)
+            {
+                    @: @s.Total,
+            }
+        ];
+
+        new Chart(document.getElementById("salesTrendChart"), {
+            type: 'line',
+            data: {
+                labels: salesTrendLabels,
+                datasets: [{
+                    label: 'Sales',
+                    data: salesTrendData,
+                    borderColor: 'blue',
+                    fill: false,
+                    tension: 0.3
+                }]
+            }
+        });
+
+        // 📊 Top Products
+        var topProductsLabels = [
+            @foreach (var p in ViewBag.TopProducts)
+            {
+                    @: "@p.ProductName",
+            }
+        ];
+        var topProductsData = [
+            @foreach (var p in ViewBag.TopProducts)
+            {
+                    @: @p.TotalQuantity,
+            }
+        ];
+
+        new Chart(document.getElementById("topProductsChart"), {
+            type: 'bar',
+            data: {
+                labels: topProductsLabels,
+                datasets: [{
+                    label: 'Units Sold',
+                    data: topProductsData,
+                    backgroundColor: 'orange'
+                }]
+            }
+        });
+    </script>
+}

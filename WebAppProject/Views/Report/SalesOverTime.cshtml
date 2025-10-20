@@ -1,0 +1,45 @@
+﻿@model List<WebAppProject.ViewModels.Reports.SalesOverTimeVM>
+@{
+    ViewData["Title"] = "Sales Over Time";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+    else if (User.IsInRole("Inventory Staff"))
+    {
+        Layout = "~/Views/Shared/_InventoryLayout.cshtml";
+    }
+}
+
+<h2>📈 Sales Over Time</h2>
+<p><strong>Total Sales:</strong> @ViewBag.TotalSales</p>
+
+<canvas id="salesChart" height="100"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const salesLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Date.ToString("yyyy-MM-dd"))));
+        const salesData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Total)));
+
+        new Chart(document.getElementById('salesChart'), {
+            type: 'line',
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: 'Total Sales',
+                    data: salesData,
+                    borderColor: 'rgba(75,192,192,1)',
+                    backgroundColor: 'rgba(75,192,192,0.2)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+}

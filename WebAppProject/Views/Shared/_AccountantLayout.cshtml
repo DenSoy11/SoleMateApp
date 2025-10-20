@@ -1,0 +1,118 @@
+﻿@{
+    Layout = "_Layout.cshtml";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<div class="d-flex">
+    @if (User.IsInRole("Accountant"))
+    {
+        <!-- Sidebar -->
+        <div class="bg-dark text-white position-fixed"
+             style="width: 250px; top: 56px; left: 0; height: calc(100vh - 56px); overflow-y: auto;">
+            <div class="p-3">
+                <h5 class="text-center mb-4">👑 Admin Panel</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Dashboard" ? "active bg-primary text-white" : "text-white")"
+                           asp-controller="Dashboard" asp-action="Index">
+                            <i class="bi bi-speedometer me-2"></i> Dashboard
+                        </a>
+                    </li>
+
+
+                    <li class="nav-item">
+                        <a class="nav-link d-flex justify-content-between align-items-center text-white"
+                           data-bs-toggle="collapse"
+                           href="#accountingSubmenu"
+                           role="button"
+                           aria-expanded="@(currentController == "JournalEnt" || currentController == "GeneralLed" || currentController == "TrialBalance" || currentController == "IncomeStatement" || currentController == "BalanceSheet" || currentController == "FinancialRep" || currentController == "AccountRec" || currentController == "AccountPay" ? "true" : "false")"
+                           aria-controls="accountingSubmenu">
+                            <span><i class="bi bi-calculator-fill me-2"></i> Accounting Module</span>
+                            <i class="bi @(currentController == "JournalEnt" || currentController == "GeneralLed" || currentController == "TrialBalance" || currentController == "IncomeStatement" || currentController == "BalanceSheet" || currentController == "FinancialRep" || currentController == "AccountRec" || currentController == "AccountPay" ? "bi-chevron-up" : "bi-chevron-down")"></i>
+                        </a>
+
+                        <div class="collapse @(currentController == "JournalEnt" || currentController == "GeneralLed" || currentController == "TrialBalance" || currentController == "IncomeStatement" || currentController == "BalanceSheet" || currentController == "FinancialRep" || currentController == "AccountRec" || currentController == "AccountPay" ? "show" : "")" id="accountingSubmenu">
+                            <ul class="nav flex-column ms-3">
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "JournalEnt" ? "active bg-primary text-white" : "text-white")"
+                                       asp-controller="JournalEnt" asp-action="Index">
+                                        <i class="bi bi-journal-bookmark-fill me-2"></i> Journal Entry
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "GeneralLed" ? "active bg-primary text-white" : "text-white")"
+                                       asp-controller="GeneralLed" asp-action="Account" asp-route-accountId="1">
+                                        <i class="bi bi-journal-richtext me-2"></i> General Ledger
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "TrialBalance" ? "active bg-primary text-white" : "text-white")"
+                                       asp-controller="TrialBalance" asp-action="Index">
+                                        <i class="bi bi-cash-stack me-2"></i> Trial Balance
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "IncomeStatement" ? "active bg-primary text-white" : "text-white")"
+                                       asp-controller="IncomeStatement" asp-action="Index">
+                                        <i class="bi bi-graph-up-arrow me-2"></i> Income Statement
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "BalanceSheet" ? "active bg-primary text-white" : "text-white")"
+                                       asp-controller="BalanceSheet" asp-action="Index">
+                                        <i class="bi bi-file-bar-graph me-2"></i> Balance Sheet
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "FinancialRep" ? "active bg-primary text-white" : "text-white")"
+                                       asp-controller="FinancialRep" asp-action="Index">
+                                        <i class="bi bi-pie-chart-fill me-2"></i> Financial Report
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "AccountRec" ? "active bg-primary text-white" : "text-white")"
+                                       asp-controller="AccountRec" asp-action="Index">
+                                        <i class="bi bi-wallet2 me-2"></i> Accounts Receivable
+                                    </a>
+                                </li>
+                                @*@<li class="nav-item">
+                                    <a class="nav-link @(currentController == "AccountPay" ? "active bg-primary text-white" : "text-white")"
+                                       asp-controller="AccountPay" asp-action="Index">
+                                        <i class="bi bi-credit-card me-2"></i> Accounts Payable
+                                    </a>
+                                </li>*@
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Report" && currentAction == "Dashboard" ? "active bg-primary text-white" : "text-white")"
+                           asp-controller="Report" asp-action="Dashboard">
+                            <i class="bi bi-clipboard-data-fill me-2"></i> Reports Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Transaction" ? "active bg-primary text-white" : "text-white")"
+                           asp-controller="Transaction" asp-action="Index">
+                            <i class="bi bi-journal-check me-2"></i> Transaction Logs
+                        </a>
+                    </li>
+
+
+
+
+                </ul>
+            </div>
+        </div>
+    }
+
+    <!-- Main content -->
+    <div class="flex-grow-1 p-4" style="margin-left: 250px; margin-top: 56px;">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

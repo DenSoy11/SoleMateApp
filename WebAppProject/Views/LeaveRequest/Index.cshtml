@@ -1,0 +1,130 @@
+﻿@model IEnumerable<WebAppProject.Models.LeaveRequest>
+
+@{
+    ViewData["Title"] = "Leave Requests";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+}
+
+<div class="page-wrapper">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-calendar-check me-2"></i> Leave Requests
+    </h2>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-muted mb-0">Manage employee leave requests with approval options.</p>
+        <a asp-action="Create" class="btn btn-primary btn-animated">
+            <i class="bi bi-plus-circle me-1"></i> New Leave Request
+        </a>
+    </div>
+
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-3">
+            <table class="table table-hover table-bordered align-middle text-center mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Employee</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.Employee?.User?.FullName</td>
+                                <td>@item.StartDate.ToString("MMM dd, yyyy")</td>
+                                <td>@item.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>@item.Reason</td>
+                                <td>
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                    else if (item.Status == "Approved")
+                                    {
+                                        <span class="badge bg-success">Approved</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Rejected</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm me-1 btn-animated">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    @if (User.IsInRole("Admin") || User.IsInRole("HR"))
+                                    {
+                                        <a asp-action="Approve" asp-route-id="@item.Id" class="btn btn-success btn-sm me-1 btn-animated">
+                                            <i class="bi bi-check-lg"></i>
+                                        </a>
+                                        <a asp-action="Reject" asp-route-id="@item.Id" class="btn btn-danger btn-sm btn-animated">
+                                            <i class="bi bi-x-lg"></i>
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No leave requests found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e6f2ff, #f7fbff);
+        background-attachment: fixed;
+        min-height: 100vh;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .leave-requests {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .card {
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f1f8ff;
+        transition: background-color 0.2s ease;
+    }
+
+    .table thead {
+        background-color: #cfe2ff;
+    }
+
+    .btn-animated {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+</style>

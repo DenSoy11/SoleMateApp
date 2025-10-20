@@ -1,0 +1,97 @@
+﻿@{
+    ViewData["Title"] = "Accountant Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex">
+
+@if (User.IsInRole("Accountant"))
+{
+        <div class="bg-dark text-white position-fixed"
+             style="width: 250px; top: 56px; left: 0; height: calc(100vh - 56px); overflow-y:auto;">
+            <div class="p-3">
+                <h5 class="mb-4 text-center">👑 Admin Panel</h5>
+                <ul class="nav flex-column">
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Dashboard" asp-action="Index">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link d-flex justify-content-between align-items-center text-white"
+                           data-bs-toggle="collapse" href="#accountingSubmenu" role="button"
+                           aria-expanded="false" aria-controls="accountingSubmenu">
+                            <span><i class="bi bi-calculator-fill me-2"></i> Accounting Module</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </a>
+                        <div class="collapse" id="accountingSubmenu">
+                            <ul class="nav flex-column ms-3">
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="JournalEnt" asp-action="Index">
+                                        <i class="bi bi-journal-bookmark-fill me-2"></i> Journal Entry
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="GeneralLed" asp-action="Account" asp-route-accountId="1">
+                                        <i class="bi bi-journal-richtext me-2"></i> General Ledger
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="TrialBalance" asp-action="Index">
+                                        <i class="bi bi-cash-stack me-2"></i> Trial Balance
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="IncomeStatement" asp-action="Index">
+                                        <i class="bi bi-graph-up-arrow me-2"></i> Income Statement
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="BalanceSheet" asp-action="Index">
+                                        <i class="bi bi-file-bar-graph me-2"></i> Balance Sheet
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="FinancialRep" asp-action="Index">
+                                        <i class="bi bi-pie-chart-fill me-2"></i> Financial Report
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="AccountRec" asp-action="Index">
+                                        <i class="bi bi-wallet2 me-2"></i> Accounts Receivable
+                                    </a>
+                                </li>
+                                @*<li class="nav-item">
+                                    <a class="nav-link text-white" asp-controller="AccountPay" asp-action="Index">
+                                        <i class="bi bi-credit-card-2-back me-2"></i> Accounts Payable
+                                    </a>
+                                </li>*@
+                            </ul>
+                        </div>
+                    </li>
+
+                    <!-- Reports Dropdown -->
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Report" asp-action="Dashboard">
+                            <i class="bi bi-clipboard-data-fill me-2"></i> Reports Dashboard
+                        </a>
+                    </li>
+
+                    
+                    
+
+
+                </ul>
+            </div>
+        </div>
+
+}
+    <div class="flex-grow-1 p-4" style="margin-left:250px; margin-top:56px;">
+        <div class="text-center">
+            <h1 class="display-4">Welcome to HR Manager Page</h1>
+            <p class="lead">Here you can view employees, manage HR data, and access reports.</p>
+        </div>
+    </div>
+</div>

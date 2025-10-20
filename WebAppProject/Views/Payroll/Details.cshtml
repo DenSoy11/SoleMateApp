@@ -1,0 +1,81 @@
+﻿@model WebAppProject.Models.Payroll
+
+@{
+    ViewData["Title"] = "Payroll Details";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+}
+
+<div class="payroll-details p-4">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-cash me-2"></i> Payroll Details
+    </h2>
+
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-4">
+            <dl class="row">
+                <dt class="col-sm-3 fw-bold">Employee</dt>
+                <dd class="col-sm-9">@Model.Employee?.User</dd>
+
+                <dt class="col-sm-3 fw-bold">Basic Pay</dt>
+                <dd class="col-sm-9">@Model.BasicPay.ToString("C")</dd>
+
+                <dt class="col-sm-3 fw-bold">Allowances</dt>
+                <dd class="col-sm-9">@Model.Allowances.ToString("C")</dd>
+
+                <dt class="col-sm-3 fw-bold">Deductions</dt>
+                <dd class="col-sm-9">@Model.Deductions.ToString("C")</dd>
+
+                <dt class="col-sm-3 fw-bold">Net Pay</dt>
+                <dd class="col-sm-9"><strong>@Model.NetPay.ToString("C")</strong></dd>
+
+                <dt class="col-sm-3 fw-bold">Pay Date</dt>
+                <dd class="col-sm-9">@Model.PayDate.ToString("MMMM dd, yyyy")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-secondary btn-animated">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e6f2ff, #f7fbff);
+        min-height: 100vh;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .payroll-details {
+        max-width: 800px;
+        margin: auto;
+    }
+
+    .card {
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    dt {
+        color: #0d6efd;
+    }
+
+    .btn-animated {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+</style>

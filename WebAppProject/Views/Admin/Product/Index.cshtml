@@ -1,0 +1,176 @@
+﻿@model IEnumerable<WebAppProject.Models.Product>
+
+@{
+    ViewData["Title"] = "Products";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Inventory Staff"))
+    {
+        Layout = "~/Views/Shared/_InventoryLayout.cshtml";
+    }
+}
+
+<div class="page-wrapper">
+    <div class="container-fluid mt-3">
+
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold text-primary mb-0">
+                <i class="bi bi-box-seam me-2"></i>Products
+            </h2>
+            <a asp-action="Create" class="btn btn-success shadow-sm btn-animated">
+                <i class="bi bi-plus-circle me-1"></i> Add New Product
+            </a>
+        </div>
+        <p class="text-muted mb-4">
+            Manage your products, track inventory, and organize details efficiently.
+        </p>
+
+        <!-- CARD WRAPPER -->
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 product-table">
+                        <thead class="text-center text-white table-gradient">
+                            <tr>
+                                <th><i class="bi bi-tag me-1"></i> Name</th>
+                                <th><i class="bi bi-upc-scan me-1"></i> SKU</th>
+                                <th><i class="bi bi-cash-coin me-1"></i> Cost</th>
+                                <th><i class="bi bi-currency-exchange me-1"></i> Price</th>
+                                <th><i class="bi bi-boxes me-1"></i> Stock</th>
+                                <th><i class="bi bi-award me-1"></i> Brand</th>
+                                <th><i class="bi bi-aspect-ratio me-1"></i> Size</th>
+                                <th><i class="bi bi-palette me-1"></i> Color</th>
+                                <th width="180"><i class="bi bi-gear me-1"></i> Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    var rowClass = item.Stock == 0 ? "table-danger" : item.Stock < 5 ? "table-warning" : "";
+
+                                    <tr class="@rowClass text-center">
+                                        <td class="text-start fw-bold">@item.Name</td>
+                                        <td>@item.SKU</td>
+                                        <td>₱@item.Cost.ToString("N2")</td>
+                                        <td>₱@item.Price.ToString("N2")</td>
+                                        <td class="fw-semibold"
+                                            style="color:@(item.Stock == 0 ? "#dc3545" : item.Stock < 5 ? "#ffc107" : "#198754")">
+                                            @item.Stock
+                                        </td>
+                                        <td class="fw-semibold text-primary">@item.Brand</td>
+                                        <td>@item.Size</td>
+                                        <td class="fw-semibold text-secondary">@item.Color</td>
+                                        <td>
+                                            <a asp-action="Edit" asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-warning me-1 btn-animated" title="Edit">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            <a asp-action="Details" asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-info me-1 btn-animated" title="View">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-danger btn-animated" title="Delete">
+                                                <i class="bi bi-archive"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted py-4">
+                                        <i class="bi bi-emoji-frown me-1"></i> No products found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #c9e4f6, #e6f1ff); /* 🔸 Orange Gradient */
+        background-attachment: fixed;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        padding: 20px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-gradient {
+        background: linear-gradient(90deg, #c9e4f6, #e6f1ff); /* 🔸 Orange Table Header */
+    }
+
+    .product-table tbody tr td:not(:last-child) {
+        cursor: default;
+    }
+
+    .product-table tbody tr td:last-child .btn-animated {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .product-table tbody tr td:last-child .btn-animated:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+    .btn-outline-warning:hover {
+        background-color: #ffc107;
+        color: #000;
+        border-color: #ffc107;
+    }
+
+    .btn-outline-info:hover {
+        background-color: #17a2b8;
+        color: #fff;
+        border-color: #17a2b8;
+    }
+
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: #fff;
+        border-color: #dc3545;
+    }
+
+    td, th {
+        vertical-align: middle;
+        font-size: 15px;
+    }
+
+    .text-primary {
+        color: #0070c0 !important;
+    }
+
+    .text-secondary {
+        color: #555 !important;
+    }
+
+    .text-muted {
+        color: #6c757d !important;
+    }
+</style>

@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Profit & Loss";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+    else if (User.IsInRole("Inventory Staff"))
+    {
+        Layout = "~/Views/Shared/_InventoryLayout.cshtml";
+    }
+}
+
+<h2>💰 Profit & Loss</h2>
+<p>Total Sales: <strong>@ViewBag.TotalSales</strong></p>
+<p>Total Purchases: <strong>@ViewBag.TotalPurchases</strong></p>
+<p>Profit: <strong>@ViewBag.Profit</strong></p>
+
+<canvas id="profitChart" height="100"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        new Chart(document.getElementById('profitChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Sales', 'Purchases'],
+                datasets: [{
+                    data: [@ViewBag.TotalSales, @ViewBag.TotalPurchases],
+                    backgroundColor: ['rgba(75,192,192,0.6)', 'rgba(255,99,132,0.6)'],
+                    borderColor: ['rgba(75,192,192,1)', 'rgba(255,99,132,1)'],
+                    borderWidth: 1
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+}

@@ -1,0 +1,191 @@
+﻿@model WebAppProject.ViewModels.BalanceSheetVm
+
+@{
+    ViewData["Title"] = "Balance Sheet";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-wrapper">
+    <div class="container-fluid mt-3">
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold text-primary mb-0">
+                <i class="bi bi-clipboard2-data-fill me-2"></i> Balance Sheet
+            </h2>
+            <div>
+                <a asp-action="ExportPdf"
+                   asp-route-asOfDate="@Model.AsOf.ToString("yyyy-MM-dd")"
+                   class="btn btn-danger shadow-sm btn-animated">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+                </a>
+            </div>
+        </div>
+
+        <!-- FILTER FORM -->
+        <form method="get" class="row g-2 align-items-end mb-3">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">As of Date</label>
+                <input type="date" name="asOfDate" value="@Model.AsOf.ToString("yyyy-MM-dd")" class="form-control shadow-sm" />
+            </div>
+            <div class="col-md-9 mt-4">
+                <button class="btn btn-primary shadow-sm me-2 btn-animated">
+                    <i class="bi bi-search me-1"></i> Filter
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary shadow-sm btn-animated">
+                    <i class="bi bi-arrow-repeat me-1"></i> Reset
+                </a>
+            </div>
+        </form>
+
+        <!-- ASSETS TABLE -->
+        <div class="card shadow-lg border-0 rounded-3 mb-3">
+            <div class="card-header bg-light fw-bold">Assets</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 journal-table">
+                        <thead class="text-center text-white table-gradient">
+                            <tr>
+                                <th>Account</th>
+                                <th class="text-end">Amount (₱)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.Assets)
+                            {
+                                <tr class="text-center">
+                                    <td class="text-start">@a.AccountName</td>
+                                    <td class="text-end">@a.Amount.ToString("N2")</td>
+                                </tr>
+                            }
+                            <tr class="fw-bold text-center bg-light">
+                                <td>Total Assets</td>
+                                <td class="text-end">@Model.TotalAssets.ToString("N2")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIABILITIES TABLE -->
+        <div class="card shadow-lg border-0 rounded-3 mb-3">
+            <div class="card-header bg-light fw-bold">Liabilities</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 journal-table">
+                        <thead class="text-center text-white table-gradient">
+                            <tr>
+                                <th>Account</th>
+                                <th class="text-end">Amount (₱)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var l in Model.Liabilities)
+                            {
+                                <tr class="text-center">
+                                    <td class="text-start">@l.AccountName</td>
+                                    <td class="text-end">@l.Amount.ToString("N2")</td>
+                                </tr>
+                            }
+                            <tr class="fw-bold text-center bg-light">
+                                <td>Total Liabilities</td>
+                                <td class="text-end">@Model.TotalLiabilities.ToString("N2")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- EQUITY TABLE -->
+        <div class="card shadow-lg border-0 rounded-3 mb-3">
+            <div class="card-header bg-light fw-bold">Equity</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 journal-table">
+                        <thead class="text-center text-white table-gradient">
+                            <tr>
+                                <th>Account</th>
+                                <th class="text-end">Amount (₱)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.Equity)
+                            {
+                                <tr class="text-center">
+                                    <td class="text-start">@e.AccountName</td>
+                                    <td class="text-end">@e.Amount.ToString("N2")</td>
+                                </tr>
+                            }
+                            <tr class="fw-bold text-center bg-light">
+                                <td>Total Equity</td>
+                                <td class="text-end">@Model.TotalEquity.ToString("N2")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- BALANCE ALERT -->
+        <div class="alert @((Model.TotalAssets == Model.LiabilitiesPlusEquity) ? "alert-success" : "alert-danger") fw-bold text-center">
+            <i class="bi bi-calculator me-1"></i>
+            <strong>Assets</strong> = @Model.TotalAssets.ToString("N2") <br />
+            <strong>Liabilities + Equity</strong> = @Model.LiabilitiesPlusEquity.ToString("N2")<br />
+            @(Model.TotalAssets == Model.LiabilitiesPlusEquity ? "Balanced" : "Not Balanced — investigate")
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #c9e4f6, #e6f1ff);
+        background-attachment: fixed;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        padding: 20px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-gradient {
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+    }
+
+    .btn-animated:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        color: #fff;
+        border-color: #6c757d;
+    }
+
+    td, th {
+        vertical-align: middle;
+        font-size: 15px;
+    }
+
+    .text-primary {
+        color: #0070c0 !important;
+    }
+
+    .text-muted {
+        color: #6c757d !important;
+    }
+</style>

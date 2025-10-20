@@ -1,0 +1,121 @@
+﻿@model IEnumerable<WebAppProject.Models.Sale>
+
+@{
+    ViewData["Title"] = "Accounts Receivable";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Accountant"))
+    {
+        Layout = "~/Views/Shared/_AccountantLayout.cshtml";
+    }
+}
+
+<div class="page-wrapper">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-receipt me-2"></i> Accounts Receivable
+    </h2>
+
+    <div class="card shadow-lg border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle text-center">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Date</th>
+                        <th>Due Date</th>
+                        <th>Total Amount</th>
+                        <th>Amount Paid</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Items</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var sale in Model)
+                        {
+                            var balance = sale.TotalAmount - sale.AmountPaid;
+                            string status = balance == 0 ? "Paid" :
+                            sale.DueDate.HasValue && sale.DueDate < DateTime.Now ? "Overdue" : "Unpaid";
+
+                            <tr>
+                                <td>@sale.Date.ToShortDateString()</td>
+                                <td>@(sale.DueDate?.ToShortDateString() ?? "-")</td>
+                                <td class="fw-bold">@sale.TotalAmount.ToString("N2")</td>
+                                <td class="text-success">@sale.AmountPaid.ToString("N2")</td>
+                                <td class="text-danger fw-bold">@balance.ToString("N2")</td>
+                                <td>
+                                    <span class="badge bg-@(status == "Paid" ? "success" : status == "Overdue" ? "danger" : "warning")">
+                                        @status
+                                    </span>
+                                </td>
+                                <td class="text-start">
+                                    @foreach (var item in sale.SaleItems)
+                                    {
+                                        <div>@item.Product.Name x @item.Quantity = @item.SubTotal.ToString("N2")</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (balance > 0)
+                                    {
+                                        <form asp-action="RecordPayment" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@sale.Id" />
+                                            <input type="number" name="paymentAmount" step="0.01"
+                                                   class="form-control form-control-sm d-inline w-50"
+                                                   placeholder="Amount" required />
+                                            <button type="submit" class="btn btn-sm btn-success ms-2">Pay</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">✔ Fully Paid</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-3">No receivables found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f0f8ff, #e6f0fa);
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    .accounts-receivable-wrapper {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .table th {
+        white-space: nowrap;
+    }
+
+    .btn-animated {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+</style>

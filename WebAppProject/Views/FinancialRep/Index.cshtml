@@ -1,0 +1,186 @@
+﻿@model WebAppProject.ViewModels.FinancialReportVm
+
+@{
+    ViewData["Title"] = "Financial Report";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4 text-primary">
+        <i class="bi bi-graph-up-arrow"></i> Financial Report
+    </h2>
+
+    <p><strong>As of:</strong> @Model.AsOf.ToString("yyyy-MM-dd")</p>
+
+    <!-- ===== Charts Section ===== -->
+    <div class="row mb-5">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body">
+                    <h5 class="text-center fw-bold text-secondary mb-3">
+                        <i class="bi bi-bar-chart-line"></i> Income vs Expenses
+                    </h5>
+                    <canvas id="incomeExpenseChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body">
+                    <h5 class="text-center fw-bold text-secondary mb-3">
+                        <i class="bi bi-pie-chart"></i> Balance Sheet Overview
+                    </h5>
+                    <canvas id="balanceSheetChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Income Statement Table ===== -->
+    <h4 class="mt-4 text-secondary">Income Statement</h4>
+    <table class="table table-bordered shadow-sm">
+        <thead class="table-primary">
+            <tr><th>Account</th><th class="text-end">Amount (₱)</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.IncomeStatement.Revenues)
+            {
+                <tr><td>@r.AccountName</td><td class="text-end">@r.Amount.ToString("N2")</td></tr>
+            }
+            @foreach (var e in Model.IncomeStatement.Expenses)
+            {
+                <tr><td>@e.AccountName</td><td class="text-end text-danger">(@e.Amount.ToString("N2"))</td></tr>
+            }
+            <tr class="fw-bold table-info">
+                <td>Net Income</td>
+                <td class="text-end text-success">@Model.IncomeStatement.NetIncome.ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ===== Balance Sheet Table ===== -->
+    <h4 class="mt-5 text-secondary">Balance Sheet</h4>
+    <table class="table table-bordered shadow-sm">
+        <thead class="table-primary">
+            <tr><th>Category</th><th class="text-end">Amount (₱)</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Total Assets</td><td class="text-end">@Model.BalanceSheet.TotalAssets.ToString("N2")</td></tr>
+            <tr><td>Total Liabilities</td><td class="text-end">@Model.BalanceSheet.TotalLiabilities.ToString("N2")</td></tr>
+            <tr><td>Total Equity</td><td class="text-end">@Model.BalanceSheet.TotalEquity.ToString("N2")</td></tr>
+        </tbody>
+    </table>
+
+    <a href="@Url.Action("ExportPdf", "FinancialReport", new { asOfDate = Model.AsOf })" class="btn btn-danger mt-3">
+        <i class="bi bi-file-earmark-pdf"></i> Export as PDF
+    </a>
+</div>
+
+<!-- ===== Chart.js Library ===== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // ===== Income vs Expense Chart =====
+        const incomeExpenseCtx = document.getElementById('incomeExpenseChart');
+        new Chart(incomeExpenseCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    @Html.Raw(Json.Serialize(Model.IncomeStatement.Revenues.Select(r => r.AccountName))),
+                    @Html.Raw(Json.Serialize(Model.IncomeStatement.Expenses.Select(e => e.AccountName)))
+                ].flat(),
+                datasets: [
+                    {
+                        label: 'Revenues',
+                        data: @Html.Raw(Json.Serialize(Model.IncomeStatement.Revenues.Select(r => r.Amount))),
+                        backgroundColor: '#4CAF50',
+                        borderRadius: 5
+                    },
+                    {
+                        label: 'Expenses',
+                        data: @Html.Raw(Json.Serialize(Model.IncomeStatement.Expenses.Select(e => e.Amount))),
+                        backgroundColor: '#F44336',
+                        borderRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: { display: true, text: 'Income and Expense Comparison' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Amount (₱)' }
+                    }
+                }
+            }
+        });
+
+        // ===== Balance Sheet Chart =====
+        const balanceSheetCtx = document.getElementById('balanceSheetChart');
+        new Chart(balanceSheetCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Assets', 'Liabilities', 'Equity'],
+                datasets: [{
+                    data: [
+                        @Model.BalanceSheet.TotalAssets,
+                        @Model.BalanceSheet.TotalLiabilities,
+                        @Model.BalanceSheet.TotalEquity
+                    ],
+                    backgroundColor: ['#007bff', '#ffc107', '#28a745'],
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: { display: true, text: 'Balance Sheet Breakdown' }
+                }
+            }
+        });
+
+    });
+</script>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e3f2fd, #f9f9f9);
+        background-attachment: fixed;
+        min-height: 100vh;
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .table {
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    th {
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+        color: #fff;
+    }
+
+    .btn-danger {
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+        .btn-danger:hover {
+            transform: scale(1.05);
+        }
+</style>

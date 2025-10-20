@@ -1,0 +1,131 @@
+﻿@model IEnumerable<WebAppProject.Models.Transaction>
+
+@{
+    ViewData["Title"] = "Transaction Logs";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Accounting"))
+    {
+        Layout = "~/Views/Shared/_AccountingLayout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml"; // fallback
+    }
+}
+
+<div class="page-wrapper">
+    <div class="container-fluid mt-3">
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold text-primary mb-0">
+                <i class="bi bi-journal-text me-2"></i> Transaction Logs
+            </h2>
+            <input type="text" id="searchBox" class="form-control w-25 shadow-sm"
+                   placeholder="🔎 Search transactions...">
+        </div>
+
+        <!-- TABLE -->
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 journal-table">
+                        <thead class="text-center text-white table-gradient">
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Reference</th>
+                                <th>Sale ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr class="text-center">
+                                        <td>@item.TransactionId</td>
+                                        <td>@item.TransactionDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                        <td class="text-start">@item.Description</td>
+                                        <td>@item.Reference</td>
+                                        
+                                        <td>@item.SaleId</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="bi bi-emoji-frown me-1"></i> No transactions found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 🔍 Simple client-side search filter
+    document.getElementById('searchBox').addEventListener('input', function () {
+        const filter = this.value.toLowerCase();
+        document.querySelectorAll('tbody tr').forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(filter) ? '' : 'none';
+        });
+    });
+</script>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #c9e4f6, #e6f1ff);
+        background-attachment: fixed;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        padding: 20px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-gradient {
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+    }
+
+    .btn-animated:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    td, th {
+        vertical-align: middle;
+        font-size: 15px;
+    }
+
+    .text-primary {
+        color: #0070c0 !important;
+    }
+
+    .text-muted {
+        color: #6c757d !important;
+    }
+</style>

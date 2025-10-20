@@ -1,0 +1,42 @@
+﻿@model WebAppProject.Models.JournalEntry
+
+@{
+    ViewData["Title"] = "Journal Entry Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-3 text-primary">📄 Journal Entry Details</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <p><strong>Date:</strong> @Model.Date.ToString("MMMM dd, yyyy")</p>
+            <p><strong>Reference:</strong> @Model.Reference</p>
+            <p><strong>Description:</strong> @Model.Description</p>
+        </div>
+    </div>
+
+    <table class="table table-bordered shadow-sm">
+        <thead class="table-secondary">
+            <tr>
+                <th>Account Name</th>
+                <th>Debit (₱)</th>
+                <th>Credit (₱)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detail in Model.Details)
+            {
+                <tr>
+                    <td>@detail.Account.AccountName</td>
+                    <td>@detail.Debit.ToString("N2")</td>
+                    <td>@detail.Credit.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a class="btn btn-outline-secondary mt-3" asp-action="Index">
+        <i class="bi bi-arrow-left"></i> Back to List
+    </a>
+</div>

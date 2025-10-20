@@ -1,0 +1,98 @@
+﻿@model WebAppProject.ViewModels.EmployeeViewModel
+
+@{
+    ViewData["Title"] = "Employee Details";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+}
+
+<div class="employee-details-wrapper p-4">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-person-lines-fill me-2"></i>Employee Details
+    </h2>
+
+    <div class="card shadow-lg border-0 p-4 bg-light">
+        <h4 class="fw-bold text-dark">@Model.FullName</h4>
+        <hr />
+
+        <dl class="row mb-0">
+            <dt class="col-sm-3 fw-semibold">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3 fw-semibold">Role</dt>
+            <dd class="col-sm-9">@Model.Role</dd>
+
+            <dt class="col-sm-3 fw-semibold">Date Hired</dt>
+            <dd class="col-sm-9">@Model.DateHired.ToShortDateString()</dd>
+
+            <dt class="col-sm-3 fw-semibold">Status</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success px-3 py-2">Active</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger px-3 py-2">Inactive</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3 fw-semibold">Contact</dt>
+            <dd class="col-sm-9">@Model.ContactNumber</dd>
+        </dl>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-animated">
+            <i class="bi bi-pencil-square me-1"></i> Edit
+        </a>
+        <a asp-action="Index" class="btn btn-secondary btn-animated">
+            <i class="bi bi-arrow-left-circle me-1"></i> Back
+        </a>
+        @if (Model.IsActive)
+        {
+            <form asp-action="Deactivate" asp-route-id="@Model.Id" method="post" style="display:inline">
+                <button type="submit" class="btn btn-danger btn-animated">
+                    <i class="bi bi-x-circle me-1"></i> Deactivate
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e6f2ff, #f7fbff);
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    .employee-details-wrapper {
+        max-width: 700px;
+        margin: auto;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    dl dt {
+        color: #555;
+    }
+
+    .btn-animated {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+</style>

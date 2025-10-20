@@ -1,0 +1,59 @@
+﻿@{
+    Layout = "_Layout"; // Your navbar layout
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<div class="d-flex">
+    <!-- Sidebar for Sales Staff -->
+    <div class="bg-dark text-white position-fixed"
+         style="width: 250px; top: 56px; left: 0; height: calc(100vh - 56px); overflow-y:auto;">
+        <div class="p-3">
+            <h5 class="mb-4 text-center">🛒 Sales Panel</h5>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Dashboard" ? "active bg-primary text-white" : "text-white")"
+                       asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-speedometer me-2"></i> Dashboard
+                    </a>
+                </li>
+
+                <!-- Sales -->
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Sales" && currentAction == "Index" ? "active bg-primary text-white" : "text-white")"
+                       asp-controller="Sales" asp-action="Index">
+                        <i class="bi bi-cart-check me-2"></i> Sales / POS
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Sales" && currentAction == "Records" ? "active bg-primary text-white" : "text-white")"
+                       asp-controller="Sales" asp-action="Records">
+                        <i class="bi bi-journal-text me-2"></i> Sales Records
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Report" && currentAction == "Dashboard" ? "active bg-primary text-white" : "text-white")"
+                       asp-controller="Report" asp-action="Dashboard">
+                        <i class="bi bi-clipboard-data-fill me-2"></i> Reports Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(currentController == "Transaction" ? "active bg-primary text-white" : "text-white")"
+                       asp-controller="Transaction" asp-action="Index">
+                        <i class="bi bi-journal-check me-2"></i> Transaction Logs
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="flex-grow-1 p-4" style="margin-left:250px; margin-top:56px;">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

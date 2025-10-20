@@ -1,0 +1,57 @@
+﻿@model WebAppProject.Models.AuditLog
+
+@{
+    ViewData["Title"] = "Audit Log Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-journal-text me-2"></i>Audit Log Details
+    </h2>
+
+    <div class="card shadow-sm border-0 p-4 bg-light">
+        <dl class="row">
+            <dt class="col-sm-3">User ID</dt>
+            <dd class="col-sm-9">@Model.UserId</dd>
+
+            <dt class="col-sm-3">Action</dt>
+            <dd class="col-sm-9">@Model.Action</dd>
+
+            <dt class="col-sm-3">Table</dt>
+            <dd class="col-sm-9">@Model.TableName</dd>
+
+            <dt class="col-sm-3">Record ID</dt>
+            <dd class="col-sm-9">@Model.RecordId</dd>
+
+            <dt class="col-sm-3">Timestamp</dt>
+            <dd class="col-sm-9">@Model.Timestamp.ToString("f")</dd>
+
+            <dt class="col-sm-3">IP Address</dt>
+            <dd class="col-sm-9">@Model.IpAddress</dd>
+        </dl>
+
+        <a asp-action="Index" class="btn btn-secondary mt-3">
+            <i class="bi bi-arrow-left-circle me-1"></i> Back to Audit Logs
+        </a>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e3f2fd, #f9f9f9);
+        min-height: 100vh;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    dt {
+        font-weight: 600;
+    }
+
+    dd {
+        margin-bottom: 1rem;
+    }
+</style>

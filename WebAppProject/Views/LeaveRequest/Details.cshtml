@@ -1,0 +1,107 @@
+﻿@model WebAppProject.Models.LeaveRequest
+
+@{
+    ViewData["Title"] = "Leave Request Details";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+}
+
+<div class="leave-details p-4">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-file-earmark-text me-2"></i> Leave Request Details
+    </h2>
+
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-4">
+            <dl class="row mb-0">
+                <dt class="col-sm-3 fw-bold">Employee</dt>
+                <dd class="col-sm-9">@Model.Employee?.User?.FullName</dd>
+
+                <dt class="col-sm-3 fw-bold">Start Date</dt>
+                <dd class="col-sm-9">@Model.StartDate.ToString("MMMM dd, yyyy")</dd>
+
+                <dt class="col-sm-3 fw-bold">End Date</dt>
+                <dd class="col-sm-9">@Model.EndDate.ToString("MMMM dd, yyyy")</dd>
+
+                <dt class="col-sm-3 fw-bold">Reason</dt>
+                <dd class="col-sm-9">@Model.Reason</dd>
+
+                <dt class="col-sm-3 fw-bold">Status</dt>
+                <dd class="col-sm-9">
+                    @if (Model.Status == "Pending")
+                    {
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    }
+                    else if (Model.Status == "Approved")
+                    {
+                        <span class="badge bg-success">Approved</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Rejected</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <a asp-action="Index" class="btn btn-secondary btn-animated">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("HR"))
+        {
+            <a asp-action="Approve" asp-route-id="@Model.Id" class="btn btn-success btn-animated">
+                <i class="bi bi-check-lg"></i> Approve
+            </a>
+            <a asp-action="Reject" asp-route-id="@Model.Id" class="btn btn-danger btn-animated">
+                <i class="bi bi-x-lg"></i> Reject
+            </a>
+        }
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e6f2ff, #f7fbff);
+        background-attachment: fixed;
+        min-height: 100vh;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .leave-details {
+        max-width: 800px;
+        margin: auto;
+    }
+
+    .card {
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-animated {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+    dt {
+        color: #0d6efd;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.4em 0.6em;
+    }
+</style>

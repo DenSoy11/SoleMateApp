@@ -1,0 +1,184 @@
+﻿@using System.Text.Json
+@{
+    ViewData["Title"] = "Financial Reports";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("Accountant"))
+    {
+        Layout = "~/Views/Shared/_AccountantLayout.cshtml";
+    }
+}
+
+<div class="page-wrapper p-4">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-speedometer2 me-2"></i> ERP Financial Dashboard
+    </h2>
+
+    <!-- KPI Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 bg-primary text-white">
+                <div class="card-body">
+                    <h6>Total Sales</h6>
+                    <h3>@ViewBag.TotalSales.ToString("C")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 bg-warning text-dark">
+                <div class="card-body">
+                    <h6>Total Purchases</h6>
+                    <h3>@ViewBag.TotalPurchases.ToString("C")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 bg-success text-white">
+                <div class="card-body">
+                    <h6>Total Payments</h6>
+                    <h3>@ViewBag.TotalPayments.ToString("C")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 @(ViewBag.NetProfit >= 0 ? "bg-info" : "bg-danger") text-white">
+                <div class="card-body">
+                    <h6>Net Profit</h6>
+                    <h3>@ViewBag.NetProfit.ToString("C")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary">📈 Monthly Sales</h5>
+                    <canvas id="salesChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary">🔥 Top 5 Products</h5>
+                    <canvas id="topProductsChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary">📦 Inventory Levels</h5>
+                    <canvas id="inventoryChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Products List -->
+    <h4 class="mt-4">Top 5 Products (List)</h4>
+    <ul>
+        @if (ViewBag.TopProducts != null)
+        {
+            foreach (var item in ViewBag.TopProducts)
+            {
+                <li>@item.Product - Sold: @item.Quantity</li>
+            }
+        }
+    </ul>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Sales Chart
+    fetch('@Url.Action("SalesChartData", "FinancialReports")')
+        .then(res => res.json())
+        .then(data => {
+            const labels = data.map(x => `${x.monthName} ${x.year}`);
+            const values = data.map(x => x.total);
+
+            new Chart(document.getElementById("salesChart"), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Monthly Sales",
+                        data: values,
+                        borderColor: 'blue',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                }
+            });
+        });
+
+    // Top Products Chart
+    fetch('@Url.Action("TopProductsChartData", "FinancialReports")')
+        .then(res => res.json())
+        .then(data => {
+            const labels = data.map(x => x.product);
+            const values = data.map(x => x.quantity);
+
+            new Chart(document.getElementById("topProductsChart"), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Units Sold",
+                        data: values,
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(255, 99, 132, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(75, 192, 192, 0.6)',
+                            'rgba(153, 102, 255, 0.6)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        });
+
+    // Inventory Levels Chart
+    fetch('@Url.Action("InventoryLevelsChartData", "FinancialReports")')
+        .then(res => res.json())
+        .then(data => {
+            const labels = data.map(x => x.name);
+            const values = data.map(x => x.stock);
+
+            new Chart(document.getElementById("inventoryChart"), {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)'
+                        ]
+                    }]
+                }
+            });
+        });
+</script>

@@ -1,0 +1,93 @@
+﻿@model WebAppProject.ViewModels.EmployeeViewModel
+
+@{
+    ViewData["Title"] = "Edit Employee";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+}
+
+<div class="employee-edit-wrapper p-4">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-pencil-square me-2"></i>Edit Employee
+    </h2>
+
+    <div class="card shadow-lg border-0 p-4 bg-light">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="UserId" />
+
+            <div class="mb-3">
+                <label asp-for="Role" class="form-label fw-semibold"></label>
+                <select asp-for="Role" class="form-select" asp-items="ViewBag.Roles">
+                    <option value="">-- Select Role --</option>
+                </select>
+                <span asp-validation-for="Role" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ContactNumber" class="form-label fw-semibold"></label>
+                <input asp-for="ContactNumber" class="form-control" placeholder="e.g. +639123456789" />
+                <span asp-validation-for="ContactNumber" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsActive" class="form-check-input" id="isActiveCheckbox" />
+                <label asp-for="IsActive" class="form-check-label ms-2" for="isActiveCheckbox"></label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success btn-animated">
+                    <i class="bi bi-check-circle me-1"></i> Save
+                </button>
+                <a asp-action="Index" class="btn btn-secondary btn-animated">
+                    <i class="bi bi-arrow-left-circle me-1"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e6f2ff, #f7fbff);
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    .employee-edit-wrapper {
+        max-width: 600px;
+        margin: auto;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        box-shadow: none;
+        transition: border-color 0.2s;
+    }
+
+        .form-control:focus {
+            border-color: #66afe9;
+            box-shadow: 0 0 5px rgba(102, 175, 233, 0.5);
+        }
+
+    .btn-animated {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+</style>

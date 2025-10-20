@@ -1,0 +1,44 @@
+﻿@model List<WebAppProject.ViewModels.Reports.InventoryLevelVM>
+@{
+    ViewData["Title"] = "Inventory Levels";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+    else if (User.IsInRole("Inventory Staff"))
+    {
+        Layout = "~/Views/Shared/_InventoryLayout.cshtml";
+    }
+}
+
+<h2>📦 Inventory Levels</h2>
+<p>Total Products: @ViewBag.TotalProducts | Low Stock (<10): @ViewBag.LowStock</p>
+
+<canvas id="inventoryChart" height="100"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const invLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Name)));
+        const invData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Stock)));
+
+        new Chart(document.getElementById('inventoryChart'), {
+            type: 'bar',
+            data: {
+                labels: invLabels,
+                datasets: [{
+                    label: 'Stock',
+                    data: invData,
+                    backgroundColor: 'rgba(255,159,64,0.6)',
+                    borderColor: 'rgba(255,159,64,1)',
+                    borderWidth: 1
+                }]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+}

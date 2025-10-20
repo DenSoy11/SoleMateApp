@@ -1,0 +1,160 @@
+﻿@model WebAppProject.ViewModels.AccountLedgerVm
+
+@{
+    ViewData["Title"] = "General Ledger - " + Model.AccountName;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-wrapper">
+    <div class="container-fluid mt-3">
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold text-primary mb-0">
+                <i class="bi bi-journal-bookmark-fill me-2"></i>
+                General Ledger - @Model.AccountName
+            </h2>
+        </div>
+
+        <!-- FILTER FORM -->
+        <form method="get" class="row g-2 align-items-end mb-3">
+            <input type="hidden" name="accountId" value="@Model.AccountId" />
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">From Date</label>
+                <input type="date" name="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" class="form-control shadow-sm" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">To Date</label>
+                <input type="date" name="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" class="form-control shadow-sm" />
+            </div>
+
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary shadow-sm me-2 btn-animated">
+                    <i class="bi bi-search me-1"></i> Filter
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary shadow-sm btn-animated">
+                    <i class="bi bi-arrow-repeat me-1"></i> Reset
+                </a>
+            </div>
+        </form>
+
+        <!-- LEDGER TABLE -->
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 journal-table">
+                        <thead class="text-center text-white table-gradient">
+                            <tr>
+                                <th><i class="bi bi-calendar-event me-1"></i> Date</th>
+                                <th><i class="bi bi-upc me-1"></i> Reference</th>
+                                <th><i class="bi bi-text-left me-1"></i> Description</th>
+                                <th class="text-end"><i class="bi bi-cash-stack me-1"></i> Debit (₱)</th>
+                                <th class="text-end"><i class="bi bi-cash-stack me-1"></i> Credit (₱)</th>
+                                <th class="text-end"><i class="bi bi-calculator me-1"></i> Running Balance (₱)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="fw-bold bg-light text-center">
+                                <td colspan="5">Opening Balance</td>
+                                <td class="text-end">@Model.OpeningBalance.ToString("N2")</td>
+                            </tr>
+
+                            @if (Model.Entries.Any())
+                            {
+                                foreach (var e in Model.Entries)
+                                {
+                                    <tr class="text-center">
+                                        <td>@e.Date.ToString("yyyy-MM-dd")</td>
+                                        <td class="fw-semibold text-primary">@e.Reference</td>
+                                        <td class="text-start">@e.Description</td>
+                                        <td class="text-end">
+                                            @(e.Debit > 0 ? e.Debit.ToString("N2") : "-")
+                                        </td>
+                                        <td class="text-end">
+                                            @(e.Credit > 0 ? e.Credit.ToString("N2") : "-")
+                                        </td>
+                                        <td class="text-end fw-semibold">
+                                            @e.RunningBalance.ToString("N2")
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="bi bi-emoji-frown me-1"></i> No journal entries found for this period.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #c9e4f6, #e6f1ff);
+        background-attachment: fixed;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .page-wrapper {
+        padding: 20px;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-gradient {
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+    }
+
+    .journal-table tbody tr td:last-child .btn-animated {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .journal-table tbody tr td:last-child .btn-animated:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+        }
+
+    .btn-animated:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        color: #fff;
+        border-color: #6c757d;
+    }
+
+    td, th {
+        vertical-align: middle;
+        font-size: 15px;
+    }
+
+    .text-primary {
+        color: #0070c0 !important;
+    }
+
+    .text-muted {
+        color: #6c757d !important;
+    }
+</style>

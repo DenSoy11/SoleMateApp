@@ -1,0 +1,45 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Supplier Performance";
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (User.IsInRole("HR"))
+    {
+        Layout = "~/Views/Shared/_HRLayout.cshtml";
+    }
+    else if (User.IsInRole("Inventory Staff"))
+    {
+        Layout = "~/Views/Shared/_InventoryLayout.cshtml";
+    }
+}
+
+<h2>🚚 Supplier Performance</h2>
+<canvas id="supplierChart" height="100"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const supLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Supplier)));
+        const supData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.TotalAmount)));
+
+        new Chart(document.getElementById('supplierChart'), {
+            type: 'pie',
+            data: {
+                labels: supLabels,
+                datasets: [{
+                    label: 'Purchases Amount',
+                    data: supData,
+                    backgroundColor: [
+                        'rgba(255,99,132,0.6)',
+                        'rgba(54,162,235,0.6)',
+                        'rgba(255,206,86,0.6)',
+                        'rgba(75,192,192,0.6)',
+                        'rgba(153,102,255,0.6)'
+                    ]
+                }]
+            }
+        });
+    </script>
+}
